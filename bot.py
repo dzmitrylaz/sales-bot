@@ -43,7 +43,7 @@ from db import (
 
 GERMAN_TZ = ZoneInfo("Europe/Berlin")
 
-GOAL = 70
+GOAL = 90
 STEP = 10
 MILESTONES = tuple(range(STEP, GOAL + STEP, STEP))
 
