@@ -218,6 +218,21 @@ def get_active_sale_by_message(chat_id: int, message_id: int):
     return row
 
 
+def get_active_sales(sale_date: str):
+    conn = get_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        SELECT sale_code, display_name, text, source, message_id
+        FROM sale_messages
+        WHERE sale_date = ?
+          AND is_active = 1
+        ORDER BY id
+    """, (sale_date,))
+    rows = cur.fetchall()
+    conn.close()
+    return rows
+
+
 def get_active_sale_by_code(sale_date: str, sale_code: str):
     conn = get_connection()
     cur = conn.cursor()
