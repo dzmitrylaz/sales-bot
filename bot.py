@@ -30,6 +30,7 @@ from db import (
     deactivate_sale_by_code,
     get_active_sale_by_message,
     get_active_sale_by_code,
+    get_active_sales,
     rebuild_counts_from_sales,
     get_today_total,
     get_leaderboard,
@@ -526,6 +527,32 @@ async def add_sale(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await update.message.reply_text("✅ Verkauf wurde manuell hinzugefügt.")
 
 
+async def list_sales(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if update.message is None:
+        return
+
+    if not await require_admin(update, context):
+        return
+
+    ensure_today_is_current()
+    rows = get_active_sales(get_today_string())
+
+    if not rows:
+        await update.message.reply_text("Keine aktiven Verkäufe heute.")
+        return
+
+    lines = [f"Aktive Verkäufe heute: {len(rows)}"]
+    for i, row in enumerate(rows, start=1):
+        code = row["sale_code"] or "-"
+        lines.append(
+            f"{i}. Code: {escape(code)} — {escape(row['display_name'])} ({row['source']})"
+        )
+
+    text = "\n".join(lines)
+    for start in range(0, len(text), 4000):
+        await update.message.reply_text(text[start:start + 4000], parse_mode=ParseMode.HTML)
+
+
 async def confirm_sale(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if update.message is None:
         return
@@ -737,6 +764,7 @@ def main():
     app.add_handler(CommandHandler("rebuild_today", rebuild_today))
     app.add_handler(CommandHandler("progress_now", progress_now))
     app.add_handler(CommandHandler("add_sale", add_sale))
+    app.add_handler(CommandHandler("list_sales", list_sales))
     app.add_handler(CommandHandler("confirm_sale", confirm_sale))
     app.add_handler(CommandHandler("remove_sale", remove_sale))
     app.add_handler(CommandHandler("ignore_user", ignore_user_command))
