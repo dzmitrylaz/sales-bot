@@ -151,7 +151,7 @@ def reset_daily_counts(new_date: str):
     )
     cur.execute("DELETE FROM daily_user_counts")
     cur.execute("DELETE FROM milestone_hits")
-    cur.execute("UPDATE sale_messages SET is_active = 0 WHERE sale_date != ?", (new_date,))
+    cur.execute("DELETE FROM sale_messages WHERE sale_date != ?", (new_date,))
 
     conn.commit()
     conn.close()
